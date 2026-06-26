@@ -33,6 +33,24 @@ private final class MockCalendarService: CalendarServiceProtocol {
     }
 }
 
+// MARK: - Mock tasks service
+
+@MainActor
+private final class MockTasksService: TasksServiceProtocol {
+    let isAvailable: Bool
+    var createTaskCallCount = 0
+    var lastTaskTitle: String?
+
+    init(isAvailable: Bool) {
+        self.isAvailable = isAvailable
+    }
+
+    func createTask(title: String, dueDate: Date, notes: String?) async throws {
+        createTaskCallCount += 1
+        lastTaskTitle = title
+    }
+}
+
 // MARK: - Mock provider: calendar-read intent
 
 private struct MockCalendarReadProvider: ModelProvider {
@@ -521,5 +539,104 @@ final class AssistantServiceTests: XCTestCase {
         } else {
             XCTFail("Expected .create (all-day should not block), got \(String(describing: service.pendingConfirmation))")
         }
+    }
+
+    // MARK: - Google Tasks integration
+
+    // Cycle 1: nil tasksService - calendar events created, "Connect Google Tasks" hint shown
+    func testConfirmBulkCreateWorksWithNilTasksService() async {
+        let calendar = MockCalendarService()
+        let service = AssistantService(calendarService: calendar, tasksService: nil)
+
+        let assignment = CalendarEvent(
+            id: "a1", title: "HW 1",
+            start: Date(), end: Date().addingTimeInterval(3600),
+            isAllDay: false,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil, eventType: "assignment"
+        )
+
+        await service.confirmBulkCreate([assignment])
+
+        let lastMsg = service.messages.last?.content ?? ""
+        XCTAssertTrue(lastMsg.contains("Added 1 event"), "Expected calendar count, got: \(lastMsg)")
+        XCTAssertTrue(lastMsg.contains("Connect Google Tasks"), "Expected tasks prompt, got: \(lastMsg)")
+    }
+
+    // Cycle 2: tasksService.isAvailable == false - same Connect Google Tasks hint
+    func testConfirmBulkCreateWorksWithUnavailableTasksService() async {
+        let calendar = MockCalendarService()
+        let mockTasks = MockTasksService(isAvailable: false)
+        let service = AssistantService(calendarService: calendar, tasksService: mockTasks)
+
+        let assignment = CalendarEvent(
+            id: "a2", title: "HW 2",
+            start: Date(), end: Date().addingTimeInterval(3600),
+            isAllDay: false,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil, eventType: "assignment"
+        )
+
+        await service.confirmBulkCreate([assignment])
+
+        let lastMsg = service.messages.last?.content ?? ""
+        XCTAssertTrue(lastMsg.contains("Added 1 event"), "Expected calendar count, got: \(lastMsg)")
+        XCTAssertTrue(lastMsg.contains("Connect Google Tasks"), "Expected tasks prompt, got: \(lastMsg)")
+        XCTAssertEqual(mockTasks.createTaskCallCount, 0, "createTask should not be called when unavailable")
+    }
+
+    // Cycle 3: only assignment events get tasks, exam events do not
+    func testConfirmBulkCreateOnlyCreatesTasksForAssignments() async {
+        let calendar = MockCalendarService()
+        let mockTasks = MockTasksService(isAvailable: true)
+        let service = AssistantService(calendarService: calendar, tasksService: mockTasks)
+
+        let assignment = CalendarEvent(
+            id: "a3", title: "Essay",
+            start: Date(), end: Date().addingTimeInterval(3600),
+            isAllDay: false,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil, eventType: "assignment"
+        )
+        let exam = CalendarEvent(
+            id: "e1", title: "Midterm",
+            start: Date(), end: Date().addingTimeInterval(7200),
+            isAllDay: false,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil, eventType: "exam"
+        )
+
+        await service.confirmBulkCreate([assignment, exam])
+
+        XCTAssertEqual(mockTasks.createTaskCallCount, 1, "Only assignment should create a task")
+        XCTAssertEqual(mockTasks.lastTaskTitle, "Essay")
+    }
+
+    // Cycle 4: summary message shows both calendar and tasks count when tasks available
+    func testConfirmBulkCreateSummaryIncludesTaskCount() async {
+        let calendar = MockCalendarService()
+        let mockTasks = MockTasksService(isAvailable: true)
+        let service = AssistantService(calendarService: calendar, tasksService: mockTasks)
+
+        let events: [CalendarEvent] = [
+            CalendarEvent(id: "a1", title: "HW 1", start: Date(), end: Date().addingTimeInterval(3600),
+                          isAllDay: false, calendarId: "primary", calendarName: "My Calendar",
+                          location: nil, notes: nil, eventType: "assignment"),
+            CalendarEvent(id: "a2", title: "HW 2", start: Date(), end: Date().addingTimeInterval(3600),
+                          isAllDay: false, calendarId: "primary", calendarName: "My Calendar",
+                          location: nil, notes: nil, eventType: "assignment"),
+            CalendarEvent(id: "a3", title: "HW 3", start: Date(), end: Date().addingTimeInterval(3600),
+                          isAllDay: false, calendarId: "primary", calendarName: "My Calendar",
+                          location: nil, notes: nil, eventType: "assignment"),
+            CalendarEvent(id: "e1", title: "Final Exam", start: Date(), end: Date().addingTimeInterval(7200),
+                          isAllDay: false, calendarId: "primary", calendarName: "My Calendar",
+                          location: nil, notes: nil, eventType: "exam"),
+        ]
+
+        await service.confirmBulkCreate(events)
+
+        let lastMsg = service.messages.last?.content ?? ""
+        XCTAssertTrue(lastMsg.contains("Added 4 events to Calendar"), "Expected calendar count, got: \(lastMsg)")
+        XCTAssertTrue(lastMsg.contains("3 tasks to Google Tasks"), "Expected task count, got: \(lastMsg)")
     }
 }

@@ -8,7 +8,7 @@ final class OAuthManager: NSObject {
     private static let tokenURL     = URL(string: "https://oauth2.googleapis.com/token")!
     private static let redirectScheme = GoogleCredentials.reversedClientID
     private static let redirectURI    = "\(GoogleCredentials.reversedClientID):/oauth2callback"
-    private static let scope = "https://www.googleapis.com/auth/calendar"
+    private static let scope = "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks"
 
     private var activeAuthSession: ASWebAuthenticationSession?
 
@@ -59,6 +59,7 @@ final class OAuthManager: NSObject {
         SecretsManager.delete(.googleAccessToken)
         SecretsManager.delete(.googleRefreshToken)
         SecretsManager.delete(.googleTokenExpiry)
+        UserDefaults.standard.removeObject(forKey: TasksService.tasksScopeKey)
         activeAuthSession = nil
     }
 
@@ -135,6 +136,8 @@ final class OAuthManager: NSObject {
         try SecretsManager.set(tokenResponse.accessToken, for: .googleAccessToken)
         if let refresh = tokenResponse.refreshToken {
             try SecretsManager.set(refresh, for: .googleRefreshToken)
+            // A new refresh token means we went through the full consent flow with all requested scopes.
+            UserDefaults.standard.set(true, forKey: TasksService.tasksScopeKey)
         }
         let expiry = Date().timeIntervalSince1970 + Double(tokenResponse.expiresIn)
         try SecretsManager.set(String(expiry), for: .googleTokenExpiry)
