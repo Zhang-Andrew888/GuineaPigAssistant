@@ -1,0 +1,578 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		110000000000000000000001 /* GuineaPigAssistantApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000001 /* GuineaPigAssistantApp.swift */; };
+		110000000000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000002 /* AppDelegate.swift */; };
+		110000000000000000000003 /* FloatingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000003 /* FloatingPanel.swift */; };
+		110000000000000000000004 /* FloatingPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000004 /* FloatingPanelController.swift */; };
+		110000000000000000000005 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000005 /* ContentView.swift */; };
+		110000000000000000000006 /* ModelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000006 /* ModelProvider.swift */; };
+		110000000000000000000007 /* AssistantService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000007 /* AssistantService.swift */; };
+		110000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000008 /* Assets.xcassets */; };
+		110000000000000000000009 /* ModelConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000C /* ModelConfiguration.swift */; };
+		11000000000000000000000A /* CoreMLProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000D /* CoreMLProvider.swift */; };
+		11000000000000000000000B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000E /* SettingsView.swift */; };
+		11000000000000000000000C /* CoreML.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 22000000000000000000000F /* CoreML.framework */; };
+		11000000000000000000000D /* ClaudeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000010 /* ClaudeProvider.swift */; };
+		11000000000000000000000E /* SecretsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000011 /* SecretsManager.swift */; };
+		11000000000000000000000F /* FoundationModelsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000012 /* FoundationModelsProvider.swift */; };
+		110000000000000000000010 /* CoreAIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000013 /* CoreAIProvider.swift */; };
+		110000000000000000000011 /* OAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000014 /* OAuthManager.swift */; };
+		110000000000000000000012 /* CalendarModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000015 /* CalendarModels.swift */; };
+		110000000000000000000013 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000016 /* CalendarService.swift */; };
+		110000000000000000000014 /* IntentRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000017 /* IntentRouter.swift */; };
+		110000000000000000000015 /* CalendarModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000018 /* CalendarModelsTests.swift */; };
+		110000000000000000000016 /* IntentRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000019 /* IntentRouterTests.swift */; };
+		110000000000000000000017 /* EventConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001B /* EventConfirmationView.swift */; };
+		110000000000000000000018 /* GoogleCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001C /* GoogleCredentials.swift */; };
+		110000000000000000000019 /* SyllabusParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001D /* SyllabusParser.swift */; };
+		11000000000000000000001A /* CalendarPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001E /* CalendarPickerView.swift */; };
+		11000000000000000000001B /* E2EIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001F /* E2EIntegrationTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		550000000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 660000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 440000000000000000000001;
+			remoteInfo = GuineaPigAssistant;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		220000000000000000000001 /* GuineaPigAssistantApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuineaPigAssistantApp.swift; sourceTree = "<group>"; };
+		220000000000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		220000000000000000000003 /* FloatingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanel.swift; sourceTree = "<group>"; };
+		220000000000000000000004 /* FloatingPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanelController.swift; sourceTree = "<group>"; };
+		220000000000000000000005 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		220000000000000000000006 /* ModelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelProvider.swift; sourceTree = "<group>"; };
+		220000000000000000000007 /* AssistantService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantService.swift; sourceTree = "<group>"; };
+		220000000000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		220000000000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		22000000000000000000000A /* GuineaPigAssistant.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GuineaPigAssistant.entitlements; sourceTree = "<group>"; };
+		22000000000000000000000B /* GuineaPigAssistant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GuineaPigAssistant.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		22000000000000000000000C /* ModelConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelConfiguration.swift; sourceTree = "<group>"; };
+		22000000000000000000000D /* CoreMLProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreMLProvider.swift; sourceTree = "<group>"; };
+		22000000000000000000000E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		22000000000000000000000F /* CoreML.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreML.framework; path = System/Library/Frameworks/CoreML.framework; sourceTree = SDKROOT; };
+		220000000000000000000010 /* ClaudeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeProvider.swift; sourceTree = "<group>"; };
+		220000000000000000000011 /* SecretsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretsManager.swift; sourceTree = "<group>"; };
+		220000000000000000000012 /* FoundationModelsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsProvider.swift; sourceTree = "<group>"; };
+		220000000000000000000013 /* CoreAIProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAIProvider.swift; sourceTree = "<group>"; };
+		220000000000000000000014 /* OAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthManager.swift; sourceTree = "<group>"; };
+		220000000000000000000015 /* CalendarModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarModels.swift; sourceTree = "<group>"; };
+		220000000000000000000016 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
+		220000000000000000000017 /* IntentRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentRouter.swift; sourceTree = "<group>"; };
+		220000000000000000000018 /* CalendarModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarModelsTests.swift; sourceTree = "<group>"; };
+		220000000000000000000019 /* IntentRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentRouterTests.swift; sourceTree = "<group>"; };
+		22000000000000000000001A /* GuineaPigAssistantTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GuineaPigAssistantTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		22000000000000000000001B /* EventConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventConfirmationView.swift; sourceTree = "<group>"; };
+		22000000000000000000001C /* GoogleCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCredentials.swift; sourceTree = "<group>"; };
+		22000000000000000000001D /* SyllabusParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyllabusParser.swift; sourceTree = "<group>"; };
+		22000000000000000000001E /* CalendarPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPickerView.swift; sourceTree = "<group>"; };
+		22000000000000000000001F /* E2EIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2EIntegrationTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		550000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11000000000000000000000C /* CoreML.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		330000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				330000000000000000000003 /* GuineaPigAssistant */,
+				330000000000000000000011 /* GuineaPigAssistantTests */,
+				330000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		330000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				22000000000000000000000B /* GuineaPigAssistant.app */,
+				22000000000000000000001A /* GuineaPigAssistantTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		330000000000000000000003 /* GuineaPigAssistant */ = {
+			isa = PBXGroup;
+			children = (
+				330000000000000000000004 /* App */,
+				330000000000000000000005 /* UI */,
+				330000000000000000000006 /* Models */,
+				330000000000000000000007 /* Assistant */,
+				330000000000000000000010 /* Integrations */,
+				330000000000000000000008 /* Resources */,
+				330000000000000000000009 /* Frameworks */,
+				22000000000000000000000A /* GuineaPigAssistant.entitlements */,
+			);
+			path = GuineaPigAssistant;
+			sourceTree = "<group>";
+		};
+		330000000000000000000004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000001 /* GuineaPigAssistantApp.swift */,
+				220000000000000000000002 /* AppDelegate.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		330000000000000000000005 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000003 /* FloatingPanel.swift */,
+				220000000000000000000004 /* FloatingPanelController.swift */,
+				220000000000000000000005 /* ContentView.swift */,
+				22000000000000000000000E /* SettingsView.swift */,
+				22000000000000000000001B /* EventConfirmationView.swift */,
+				22000000000000000000001E /* CalendarPickerView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		330000000000000000000006 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000006 /* ModelProvider.swift */,
+				22000000000000000000000C /* ModelConfiguration.swift */,
+				22000000000000000000000D /* CoreMLProvider.swift */,
+				220000000000000000000010 /* ClaudeProvider.swift */,
+				220000000000000000000011 /* SecretsManager.swift */,
+				220000000000000000000012 /* FoundationModelsProvider.swift */,
+				220000000000000000000013 /* CoreAIProvider.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		330000000000000000000007 /* Assistant */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000007 /* AssistantService.swift */,
+				220000000000000000000017 /* IntentRouter.swift */,
+				22000000000000000000001D /* SyllabusParser.swift */,
+			);
+			path = Assistant;
+			sourceTree = "<group>";
+		};
+		330000000000000000000008 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000009 /* Info.plist */,
+				220000000000000000000008 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		330000000000000000000009 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				22000000000000000000000F /* CoreML.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		330000000000000000000010 /* Integrations */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000014 /* OAuthManager.swift */,
+				220000000000000000000015 /* CalendarModels.swift */,
+				220000000000000000000016 /* CalendarService.swift */,
+				22000000000000000000001C /* GoogleCredentials.swift */,
+			);
+			path = Integrations;
+			sourceTree = "<group>";
+		};
+		330000000000000000000011 /* GuineaPigAssistantTests */ = {
+			isa = PBXGroup;
+			children = (
+				220000000000000000000018 /* CalendarModelsTests.swift */,
+				220000000000000000000019 /* IntentRouterTests.swift */,
+				22000000000000000000001F /* E2EIntegrationTests.swift */,
+			);
+			path = GuineaPigAssistantTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		440000000000000000000001 /* GuineaPigAssistant */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 770000000000000000000002 /* Build configuration list for PBXNativeTarget "GuineaPigAssistant" */;
+			buildPhases = (
+				550000000000000000000001 /* Sources */,
+				550000000000000000000002 /* Frameworks */,
+				550000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GuineaPigAssistant;
+			productName = GuineaPigAssistant;
+			productReference = 22000000000000000000000B /* GuineaPigAssistant.app */;
+			productType = "com.apple.product-type.application";
+		};
+		440000000000000000000002 /* GuineaPigAssistantTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 770000000000000000000003 /* Build configuration list for PBXNativeTarget "GuineaPigAssistantTests" */;
+			buildPhases = (
+				550000000000000000000004 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				550000000000000000000007 /* PBXTargetDependency */,
+			);
+			name = GuineaPigAssistantTests;
+			productName = GuineaPigAssistantTests;
+			productReference = 22000000000000000000001A /* GuineaPigAssistantTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		660000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					440000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 770000000000000000000001 /* Build configuration list for PBXProject "GuineaPigAssistant" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 330000000000000000000001;
+			productRefGroup = 330000000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				440000000000000000000001 /* GuineaPigAssistant */,
+				440000000000000000000002 /* GuineaPigAssistantTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		550000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				110000000000000000000008 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		550000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				110000000000000000000001 /* GuineaPigAssistantApp.swift in Sources */,
+				110000000000000000000002 /* AppDelegate.swift in Sources */,
+				110000000000000000000003 /* FloatingPanel.swift in Sources */,
+				110000000000000000000004 /* FloatingPanelController.swift in Sources */,
+				110000000000000000000005 /* ContentView.swift in Sources */,
+				110000000000000000000006 /* ModelProvider.swift in Sources */,
+				110000000000000000000007 /* AssistantService.swift in Sources */,
+				110000000000000000000009 /* ModelConfiguration.swift in Sources */,
+				11000000000000000000000A /* CoreMLProvider.swift in Sources */,
+				11000000000000000000000B /* SettingsView.swift in Sources */,
+				11000000000000000000000D /* ClaudeProvider.swift in Sources */,
+				11000000000000000000000E /* SecretsManager.swift in Sources */,
+				11000000000000000000000F /* FoundationModelsProvider.swift in Sources */,
+				110000000000000000000010 /* CoreAIProvider.swift in Sources */,
+				110000000000000000000011 /* OAuthManager.swift in Sources */,
+				110000000000000000000012 /* CalendarModels.swift in Sources */,
+				110000000000000000000013 /* CalendarService.swift in Sources */,
+				110000000000000000000014 /* IntentRouter.swift in Sources */,
+				110000000000000000000017 /* EventConfirmationView.swift in Sources */,
+				110000000000000000000018 /* GoogleCredentials.swift in Sources */,
+				110000000000000000000019 /* SyllabusParser.swift in Sources */,
+				11000000000000000000001A /* CalendarPickerView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		550000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				110000000000000000000015 /* CalendarModelsTests.swift in Sources */,
+				110000000000000000000016 /* IntentRouterTests.swift in Sources */,
+				11000000000000000000001B /* E2EIntegrationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		550000000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 440000000000000000000001 /* GuineaPigAssistant */;
+			targetProxy = 550000000000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		880000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLES = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		880000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_CYCLES = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		880000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = GuineaPigAssistant/GuineaPigAssistant.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = ZCMXF8LUF4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GuineaPigAssistant/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andrewz.GuineaPigAssistant;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		880000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = GuineaPigAssistant/GuineaPigAssistant.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = ZCMXF8LUF4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GuineaPigAssistant/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andrewz.GuineaPigAssistant;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		880000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andrewz.GuineaPigAssistantTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GuineaPigAssistant.app/Contents/MacOS/GuineaPigAssistant";
+			};
+			name = Debug;
+		};
+		880000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andrewz.GuineaPigAssistantTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GuineaPigAssistant.app/Contents/MacOS/GuineaPigAssistant";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		770000000000000000000001 /* Build configuration list for PBXProject "GuineaPigAssistant" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				880000000000000000000001 /* Debug */,
+				880000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		770000000000000000000002 /* Build configuration list for PBXNativeTarget "GuineaPigAssistant" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				880000000000000000000003 /* Debug */,
+				880000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		770000000000000000000003 /* Build configuration list for PBXNativeTarget "GuineaPigAssistantTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				880000000000000000000005 /* Debug */,
+				880000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 660000000000000000000001 /* Project object */;
+}

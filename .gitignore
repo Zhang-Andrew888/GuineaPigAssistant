@@ -1,0 +1,25 @@
+# Xcode
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+*.moved-aside
+*.pbxuser
+*.mode1v2
+*.mode2v2
+*.perspectivev3
+build/
+
+# Local ML models (large binaries)
+*.mlpackage
+*.aimodel
+
+# Google OAuth credentials — fill in GoogleCredentials.swift (never commit the real version)
+GuineaPigAssistant/Integrations/GoogleCredentials.swift
+
+# Secrets / env
+.env
+*.env.local
+
+# Claude Code local settings
+.claude/
