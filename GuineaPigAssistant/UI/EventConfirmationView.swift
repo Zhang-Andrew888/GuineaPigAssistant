@@ -28,10 +28,11 @@ struct EventConfirmationView: View {
     // MARK: - Header
 
     private var headerBar: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .center, spacing: 8) {
             Image(systemName: headerIcon)
-                .font(.title3)
+                .font(.headline)
                 .foregroundStyle(headerIconColor)
+                .frame(width: 20, alignment: .center)
             Text(headerTitle)
                 .font(.headline)
             Spacer()
@@ -71,10 +72,21 @@ struct EventConfirmationView: View {
             .padding()
 
         case .delete(let event):
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Remove this event from your calendar?")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                    Text("This will permanently remove the event from your calendar.")
+                        .font(.subheadline)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.red.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.red.opacity(0.25), lineWidth: 1))
+
                 Divider()
                 eventRow(icon: "text.alignleft", label: "Event", value: event.title)
                 eventRow(icon: "calendar", label: "Date", value: formatDate(event.start, isAllDay: event.isAllDay))
@@ -146,9 +158,18 @@ struct EventConfirmationView: View {
                                 }
 
                                 Spacer()
+
+                                Text("Event")
+                                    .font(.caption2)
+                                    .fontWeight(.medium)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.secondary.opacity(0.12))
+                                    .clipShape(Capsule())
                             }
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
+                            .frame(minHeight: 44)
                             Divider().padding(.leading, 16)
                         }
                     }
@@ -226,22 +247,35 @@ struct EventConfirmationView: View {
     }
 
     private func diffRow(label: String, from old: String, to new: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
                 Text(old)
                     .strikethrough()
                     .foregroundStyle(.secondary)
+                    .font(.callout)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.secondary.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+
                 Image(systemName: "arrow.right")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
                 Text(new)
                     .foregroundStyle(.primary)
+                    .font(.callout)
+                    .fontWeight(.medium)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.accentColor.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
             }
-            .font(.callout)
         }
+        .padding(.vertical, 4)
     }
 
     // MARK: - Formatting

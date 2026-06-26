@@ -297,15 +297,40 @@ struct MessageBubble: View {
     let message: ChatMessage
 
     var body: some View {
-        HStack {
-            if message.role == .user { Spacer(minLength: 40) }
+        HStack(alignment: .bottom, spacing: 6) {
+            if message.role == .user {
+                Spacer(minLength: 40)
+            } else {
+                Image(systemName: "brain.head.profile")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20, height: 20)
+                    .padding(.bottom, 2)
+            }
+
             Text(message.content)
+                .font(.body)
+                .lineSpacing(2)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(message.role == .user ? Color.accentColor : Color.secondary.opacity(0.15))
+                .padding(.vertical, 9)
+                .background {
+                    if message.role == .user {
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(Color.accentColor)
+                    } else {
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(Color.secondary.opacity(0.1))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1)
+                            )
+                    }
+                }
                 .foregroundStyle(message.role == .user ? .white : .primary)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            if message.role != .user { Spacer(minLength: 40) }
+
+            if message.role != .user {
+                Spacer(minLength: 40)
+            }
         }
     }
 }
