@@ -144,6 +144,12 @@ final class CalendarService: CalendarServiceProtocol {
         try await delete(url: url, token: token)
     }
 
+    // Returns timed events (all-day excluded) that overlap the given window.
+    func fetchConflicts(from start: Date, to end: Date) async throws -> [CalendarEvent] {
+        let events = try await fetchEvents(from: start, to: end)
+        return events.filter { !$0.isAllDay }
+    }
+
     // Finds events matching a title (case-insensitive, partial match) on or near a given date.
     func findEvents(titled title: String, near date: Date?) async throws -> [CalendarEvent] {
         let searchStart: Date

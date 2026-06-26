@@ -15,4 +15,5 @@ protocol CalendarServiceProtocol: AnyObject {
     func updateEvent(_ event: CalendarEvent) async throws -> CalendarEvent
     func deleteEvent(id: String, calendarId: String) async throws
     func findEvents(titled title: String, near date: Date?) async throws -> [CalendarEvent]
+    func fetchConflicts(from start: Date, to end: Date) async throws -> [CalendarEvent]
 }

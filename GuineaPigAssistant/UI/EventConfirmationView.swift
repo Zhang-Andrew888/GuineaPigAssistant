@@ -117,6 +117,39 @@ struct EventConfirmationView: View {
             }
             .padding()
 
+        case .createWithConflict(let proposed, let conflicts):
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.yellow)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Scheduling conflict")
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundStyle(.primary)
+                        ForEach(conflicts) { conflict in
+                            Text("\(conflict.title) · \(conflict.formattedTime)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.yellow.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.yellow.opacity(0.4), lineWidth: 1))
+
+                Divider()
+                eventRow(icon: "text.alignleft", label: "Event", value: proposed.title)
+                eventRow(icon: "calendar", label: "Date", value: formatDate(proposed.start, isAllDay: proposed.isAllDay))
+                if !proposed.isAllDay {
+                    eventRow(icon: "clock", label: "Duration", value: formatDuration(from: proposed.start, to: proposed.end))
+                }
+                eventRow(icon: "tray", label: "Calendar", value: proposed.calendarName)
+            }
+            .padding()
+
         case .bulkCreate(let events):
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -196,6 +229,13 @@ struct EventConfirmationView: View {
             case .create(let event):
                 Button("Add to Calendar") {
                     Task { await assistantService.confirmCreate(event) }
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+
+            case .createWithConflict(let proposed, _):
+                Button("Add Anyway") {
+                    Task { await assistantService.confirmCreate(proposed) }
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)
@@ -304,28 +344,31 @@ struct EventConfirmationView: View {
 
     private var headerTitle: String {
         switch payload {
-        case .create:             return "Add to Calendar?"
-        case .delete:             return "Remove Event?"
-        case .update:             return "Update Event?"
-        case .bulkCreate(let e):  return "Add \(e.count) Events?"
+        case .create:                return "Add to Calendar?"
+        case .createWithConflict:    return "Scheduling Conflict"
+        case .delete:                return "Remove Event?"
+        case .update:                return "Update Event?"
+        case .bulkCreate(let e):     return "Add \(e.count) Events?"
         }
     }
 
     private var headerIcon: String {
         switch payload {
-        case .create:      return "calendar.badge.plus"
-        case .delete:      return "calendar.badge.minus"
-        case .update:      return "calendar.badge.clock"
-        case .bulkCreate:  return "doc.badge.plus"
+        case .create:              return "calendar.badge.plus"
+        case .createWithConflict:  return "exclamationmark.triangle"
+        case .delete:              return "calendar.badge.minus"
+        case .update:              return "calendar.badge.clock"
+        case .bulkCreate:          return "doc.badge.plus"
         }
     }
 
     private var headerIconColor: Color {
         switch payload {
-        case .create:      return Color.accentColor
-        case .delete:      return .red
-        case .update:      return .orange
-        case .bulkCreate:  return .purple
+        case .create:              return Color.accentColor
+        case .createWithConflict:  return .yellow
+        case .delete:              return .red
+        case .update:              return .orange
+        case .bulkCreate:          return .purple
         }
     }
 }

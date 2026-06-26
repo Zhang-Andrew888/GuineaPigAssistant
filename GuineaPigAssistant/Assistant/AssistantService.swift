@@ -187,7 +187,12 @@ final class AssistantService: ObservableObject {
                 location: nil,
                 notes: notes
             )
-            pendingConfirmation = .create(event)
+            let conflicts = (try? await calendarService.fetchConflicts(from: start, to: end)) ?? []
+            if conflicts.isEmpty {
+                pendingConfirmation = .create(event)
+            } else {
+                pendingConfirmation = .createWithConflict(proposed: event, conflicts: conflicts)
+            }
 
         case .deleteByTitle(let title, let approximateDate):
             let matches = try await calendarService.findEvents(titled: title, near: approximateDate)
@@ -330,16 +335,18 @@ final class AssistantService: ObservableObject {
 
 enum ConfirmationPayload: Identifiable {
     case create(CalendarEvent)
+    case createWithConflict(proposed: CalendarEvent, conflicts: [CalendarEvent])
     case delete(CalendarEvent)
     case update(original: CalendarEvent, updated: CalendarEvent)
     case bulkCreate([CalendarEvent])
 
     var id: String {
         switch self {
-        case .create(let e):       return "create-\(e.id)"
-        case .delete(let e):       return "delete-\(e.id)"
-        case .update(_, let e):    return "update-\(e.id)"
-        case .bulkCreate(let evs): return "bulk-\(evs.first?.id ?? "empty")"
+        case .create(let e):                    return "create-\(e.id)"
+        case .createWithConflict(let e, _):     return "conflict-\(e.id)"
+        case .delete(let e):                    return "delete-\(e.id)"
+        case .update(_, let e):                 return "update-\(e.id)"
+        case .bulkCreate(let evs):              return "bulk-\(evs.first?.id ?? "empty")"
         }
     }
 }
