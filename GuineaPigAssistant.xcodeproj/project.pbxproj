@@ -38,6 +38,7 @@
 		11000000000000000000001D /* EventCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000021 /* EventCardView.swift */; };
 		11000000000000000000001E /* AssistantServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000022 /* AssistantServiceTests.swift */; };
 		11000000000000000000001F /* SyllabusParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000023 /* SyllabusParserTests.swift */; };
+		110000000000000000000020 /* TasksService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000024 /* TasksService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -86,6 +87,7 @@
 		220000000000000000000021 /* EventCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventCardView.swift; sourceTree = "<group>"; };
 		220000000000000000000022 /* AssistantServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantServiceTests.swift; sourceTree = "<group>"; };
 		220000000000000000000023 /* SyllabusParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyllabusParserTests.swift; sourceTree = "<group>"; };
+		220000000000000000000024 /* TasksService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -205,6 +207,7 @@
 				220000000000000000000016 /* CalendarService.swift */,
 				220000000000000000000020 /* CalendarServiceProtocol.swift */,
 				22000000000000000000001C /* GoogleCredentials.swift */,
+				220000000000000000000024 /* TasksService.swift */,
 			);
 			path = Integrations;
 			sourceTree = "<group>";
@@ -331,6 +334,7 @@
 				11000000000000000000001A /* CalendarPickerView.swift in Sources */,
 				11000000000000000000001C /* CalendarServiceProtocol.swift in Sources */,
 				11000000000000000000001D /* EventCardView.swift in Sources */,
+				110000000000000000000020 /* TasksService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

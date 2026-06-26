@@ -11,6 +11,7 @@ struct SettingsView: View {
 
     // Google Calendar
     @State private var isCalendarConnected = false
+    @State private var hasTasksScope = false
     @State private var isConnecting = false
     @State private var connectError: String? = nil
     @State private var showCalendarPicker = false
@@ -88,6 +89,19 @@ struct SettingsView: View {
                     calendarRow
                 }
 
+                // Google Tasks (only visible when Calendar is connected)
+                if isCalendarConnected {
+                    Divider()
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Tasks", systemImage: "checkmark.circle")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        tasksRow
+                    }
+                }
+
                 Spacer(minLength: 8)
             }
             .padding()
@@ -95,6 +109,7 @@ struct SettingsView: View {
         .frame(width: 380, height: 460)
         .task {
             isCalendarConnected = assistantService.calendarService.isAuthorized
+            hasTasksScope = UserDefaults.standard.bool(forKey: TasksService.tasksScopeKey)
         }
     }
 
@@ -122,6 +137,7 @@ struct SettingsView: View {
                     Button("Sign Out") {
                         assistantService.calendarService.signOut()
                         isCalendarConnected = false
+                        hasTasksScope = false
                         connectError = nil
                     }
                     .font(.callout)
@@ -224,6 +240,84 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Tasks row
+
+    @ViewBuilder
+    private var tasksRow: some View {
+        if hasTasksScope {
+            HStack(spacing: 14) {
+                tasksIcon(connected: true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Google Tasks")
+                        .font(.callout)
+                        .fontWeight(.medium)
+                    Text("Connected")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                }
+
+                Spacer()
+            }
+            .padding(12)
+            .background(Color.green.opacity(0.07))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.green.opacity(0.25), lineWidth: 1)
+            )
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Button(action: connectCalendar) {
+                    HStack(spacing: 14) {
+                        tasksIcon(connected: false)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Google Tasks")
+                                .font(.callout)
+                                .fontWeight(.medium)
+                            Text("Reconnect to enable Tasks")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(12)
+                .background(Color.secondary.opacity(0.07))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                if let error = connectError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 4)
+                }
+            }
+        }
+    }
+
+    private func tasksIcon(connected: Bool) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(connected ? Color.green.gradient : Color.blue.gradient)
+                .frame(width: 36, height: 36)
+            Image(systemName: connected ? "checkmark.circle.fill" : "checkmark.circle")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(.white)
+        }
+    }
+
+    // MARK: - Calendar icon
+
     private func calendarIcon(connected: Bool) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8)
@@ -278,6 +372,7 @@ struct SettingsView: View {
             do {
                 try await assistantService.calendarService.authorize()
                 isCalendarConnected = true
+                hasTasksScope = UserDefaults.standard.bool(forKey: TasksService.tasksScopeKey)
             } catch {
                 connectError = error.localizedDescription
             }

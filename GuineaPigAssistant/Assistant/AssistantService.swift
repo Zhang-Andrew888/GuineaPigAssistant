@@ -9,15 +9,24 @@ final class AssistantService: ObservableObject {
     @Published private(set) var pendingEventList: [CalendarEvent]?
 
     let calendarService: any CalendarServiceProtocol
+    var tasksService: (any TasksServiceProtocol)?
     private var provider: (any ModelProvider)?
 
     init() {
-        self.calendarService = CalendarService()
+        let cal = CalendarService()
+        self.calendarService = cal
+        self.tasksService = TasksService(oauth: cal.oauth)
         Task { await updateProvider() }
     }
 
     init(calendarService: any CalendarServiceProtocol) {
         self.calendarService = calendarService
+        Task { await updateProvider() }
+    }
+
+    init(calendarService: any CalendarServiceProtocol, tasksService: (any TasksServiceProtocol)?) {
+        self.calendarService = calendarService
+        self.tasksService = tasksService
         Task { await updateProvider() }
     }
 
@@ -299,18 +308,45 @@ final class AssistantService: ObservableObject {
         isLoading = true
         defer { isLoading = false }
 
-        var created = 0
-        var failed  = 0
+        let tasksAvailable = tasksService?.isAvailable == true
+
+        var calendarCreated = 0
+        var calendarFailed  = 0
+        var tasksCreated    = 0
+
         for event in events {
             do {
                 _ = try await calendarService.createEvent(event, in: event.calendarId)
-                created += 1
+                calendarCreated += 1
             } catch {
-                failed += 1
+                calendarFailed += 1
+            }
+
+            if event.eventType == "assignment" && tasksAvailable {
+                do {
+                    try await tasksService?.createTask(
+                        title: event.title,
+                        dueDate: event.start,
+                        notes: event.notes
+                    )
+                    tasksCreated += 1
+                } catch {
+                    // Tasks failures do not block calendar event creation.
+                }
             }
         }
-        var msg = "Added \(created) event\(created == 1 ? "" : "s") to your calendar."
-        if failed > 0 { msg += " \(failed) could not be added." }
+
+        let calendarWord = calendarCreated == 1 ? "event" : "events"
+        var msg: String
+        if tasksAvailable && tasksCreated > 0 {
+            let taskWord = tasksCreated == 1 ? "task" : "tasks"
+            msg = "Added \(calendarCreated) \(calendarWord) to Calendar and \(tasksCreated) \(taskWord) to Google Tasks."
+        } else if !tasksAvailable {
+            msg = "Added \(calendarCreated) \(calendarWord) to Calendar. Connect Google Tasks in Settings to also create tasks."
+        } else {
+            msg = "Added \(calendarCreated) \(calendarWord) to Calendar."
+        }
+        if calendarFailed > 0 { msg += " \(calendarFailed) could not be added." }
         messages.append(ChatMessage(role: .assistant, content: msg))
     }
 
