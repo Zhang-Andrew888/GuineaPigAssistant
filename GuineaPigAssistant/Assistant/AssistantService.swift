@@ -6,11 +6,18 @@ final class AssistantService: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var currentProviderName: String = ""
     @Published var pendingConfirmation: ConfirmationPayload?
+    @Published private(set) var pendingEventList: [CalendarEvent]?
 
-    let calendarService = CalendarService()
+    let calendarService: any CalendarServiceProtocol
     private var provider: (any ModelProvider)?
 
     init() {
+        self.calendarService = CalendarService()
+        Task { await updateProvider() }
+    }
+
+    init(calendarService: any CalendarServiceProtocol) {
+        self.calendarService = calendarService
         Task { await updateProvider() }
     }
 
@@ -51,6 +58,7 @@ final class AssistantService: ObservableObject {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
+        pendingEventList = nil
         messages.append(ChatMessage(role: .user, content: trimmed))
 
         guard let provider else {
@@ -154,6 +162,7 @@ final class AssistantService: ObservableObject {
         """)
         let reply = try await provider.complete(messages: [systemMessage(), calPrompt])
         messages.append(ChatMessage(role: .assistant, content: reply))
+        pendingEventList = events
     }
 
     // MARK: - Calendar write (Task 2.3)

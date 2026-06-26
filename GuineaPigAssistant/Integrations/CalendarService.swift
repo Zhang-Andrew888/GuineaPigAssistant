@@ -1,13 +1,16 @@
 import Foundation
 
 @MainActor
-final class CalendarService {
+final class CalendarService: CalendarServiceProtocol {
     private static let baseURL = "https://www.googleapis.com/calendar/v3"
 
     let oauth = OAuthManager()
 
     // Cached calendar display names keyed by calendar ID.
     private var calendarNames: [String: String] = ["primary": "My Calendar"]
+
+    // Cached calendar colors (hex strings) keyed by calendar ID.
+    private(set) var calendarColors: [String: String] = [:]
 
     // MARK: - Auth state
 
@@ -36,9 +39,12 @@ final class CalendarService {
         let data = try await get(url: url, token: token)
         let response = try JSONDecoder().decode(GoogleCalendarListResponse.self, from: data)
 
-        // Refresh the name cache so event fetches can display proper names.
+        // Refresh the name and color caches so event fetches can display proper names and colors.
         for entry in response.items {
             calendarNames[entry.id] = entry.summary
+            if let color = entry.backgroundColor {
+                calendarColors[entry.id] = color
+            }
         }
 
         let selected = Set(selectedCalendarIds)

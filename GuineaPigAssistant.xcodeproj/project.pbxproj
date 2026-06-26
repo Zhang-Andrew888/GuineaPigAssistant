@@ -34,6 +34,9 @@
 		110000000000000000000019 /* SyllabusParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001D /* SyllabusParser.swift */; };
 		11000000000000000000001A /* CalendarPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001E /* CalendarPickerView.swift */; };
 		11000000000000000000001B /* E2EIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22000000000000000000001F /* E2EIntegrationTests.swift */; };
+		11000000000000000000001C /* CalendarServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000020 /* CalendarServiceProtocol.swift */; };
+		11000000000000000000001D /* EventCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000021 /* EventCardView.swift */; };
+		11000000000000000000001E /* AssistantServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 220000000000000000000022 /* AssistantServiceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +81,9 @@
 		22000000000000000000001D /* SyllabusParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyllabusParser.swift; sourceTree = "<group>"; };
 		22000000000000000000001E /* CalendarPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPickerView.swift; sourceTree = "<group>"; };
 		22000000000000000000001F /* E2EIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2EIntegrationTests.swift; sourceTree = "<group>"; };
+		220000000000000000000020 /* CalendarServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarServiceProtocol.swift; sourceTree = "<group>"; };
+		220000000000000000000021 /* EventCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventCardView.swift; sourceTree = "<group>"; };
+		220000000000000000000022 /* AssistantServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantServiceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -143,6 +149,7 @@
 				22000000000000000000000E /* SettingsView.swift */,
 				22000000000000000000001B /* EventConfirmationView.swift */,
 				22000000000000000000001E /* CalendarPickerView.swift */,
+				220000000000000000000021 /* EventCardView.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -194,6 +201,7 @@
 				220000000000000000000014 /* OAuthManager.swift */,
 				220000000000000000000015 /* CalendarModels.swift */,
 				220000000000000000000016 /* CalendarService.swift */,
+				220000000000000000000020 /* CalendarServiceProtocol.swift */,
 				22000000000000000000001C /* GoogleCredentials.swift */,
 			);
 			path = Integrations;
@@ -205,6 +213,7 @@
 				220000000000000000000018 /* CalendarModelsTests.swift */,
 				220000000000000000000019 /* IntentRouterTests.swift */,
 				22000000000000000000001F /* E2EIntegrationTests.swift */,
+				220000000000000000000022 /* AssistantServiceTests.swift */,
 			);
 			path = GuineaPigAssistantTests;
 			sourceTree = "<group>";
@@ -317,6 +326,8 @@
 				110000000000000000000018 /* GoogleCredentials.swift in Sources */,
 				110000000000000000000019 /* SyllabusParser.swift in Sources */,
 				11000000000000000000001A /* CalendarPickerView.swift in Sources */,
+				11000000000000000000001C /* CalendarServiceProtocol.swift in Sources */,
+				11000000000000000000001D /* EventCardView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -327,6 +338,7 @@
 				110000000000000000000015 /* CalendarModelsTests.swift in Sources */,
 				110000000000000000000016 /* IntentRouterTests.swift in Sources */,
 				11000000000000000000001B /* E2EIntegrationTests.swift in Sources */,
+				11000000000000000000001E /* AssistantServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

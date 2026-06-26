@@ -79,6 +79,16 @@ struct GoogleCalendarListEntry: Decodable {
 // MARK: - Conversion helpers
 
 extension CalendarEvent {
+    var formattedTime: String {
+        if isAllDay { return "All day" }
+        let fmt = DateFormatter()
+        fmt.dateFormat = "h:mm a"
+        fmt.locale = Locale(identifier: "en_US_POSIX")
+        fmt.amSymbol = "AM"
+        fmt.pmSymbol = "PM"
+        return "\(fmt.string(from: start)) - \(fmt.string(from: end))"
+    }
+
     init(from googleEvent: GoogleAPIEvent, calendarId: String, calendarName: String) throws {
         self.id = googleEvent.id
         self.title = googleEvent.summary ?? "(No title)"

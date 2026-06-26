@@ -103,8 +103,16 @@ struct ContentView: View {
                     if assistantService.messages.isEmpty {
                         emptyState
                     } else {
-                        ForEach(Array(assistantService.messages.enumerated()), id: \.offset) { _, message in
+                        ForEach(Array(assistantService.messages.enumerated()), id: \.offset) { index, message in
                             MessageBubble(message: message)
+                            if index == assistantService.messages.indices.last,
+                               message.role == .assistant,
+                               let events = assistantService.pendingEventList {
+                                EventCardList(
+                                    events: events,
+                                    calendarColors: assistantService.calendarService.calendarColors
+                                )
+                            }
                         }
                         if assistantService.isLoading {
                             HStack {

@@ -127,6 +127,39 @@ final class CalendarModelsTests: XCTestCase {
         XCTAssertNil(startObj["dateTime"])
     }
 
+    // MARK: - formattedTime
+
+    func testFormattedTimeAllDay() {
+        let event = CalendarEvent(
+            id: "x", title: "Holiday",
+            start: makeDate(year: 2026, month: 7, day: 4),
+            end: makeDate(year: 2026, month: 7, day: 5),
+            isAllDay: true,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil
+        )
+        XCTAssertEqual(event.formattedTime, "All day")
+    }
+
+    func testFormattedTimeTimedEvent() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let start = cal.date(from: DateComponents(year: 2026, month: 7, day: 1, hour: 9, minute: 0))!
+        let end   = cal.date(from: DateComponents(year: 2026, month: 7, day: 1, hour: 10, minute: 30))!
+        let event = CalendarEvent(
+            id: "y", title: "Meeting",
+            start: start, end: end,
+            isAllDay: false,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil
+        )
+        // formattedTime must include both start and end separated by " - "
+        let parts = event.formattedTime.components(separatedBy: " - ")
+        XCTAssertEqual(parts.count, 2, "Expected 'start - end' format, got: \(event.formattedTime)")
+        XCTAssertFalse(parts[0].isEmpty)
+        XCTAssertFalse(parts[1].isEmpty)
+    }
+
     // MARK: - CalendarInfo
 
     func testCalendarInfoFromEntry() {
@@ -137,5 +170,13 @@ final class CalendarModelsTests: XCTestCase {
         XCTAssertEqual(info.summary, "Work")
         XCTAssertEqual(info.backgroundColor, "#4285F4")
         XCTAssertTrue(info.isSelected)
+    }
+
+    // MARK: - Helpers
+
+    private func makeDate(year: Int, month: Int, day: Int) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        return cal.date(from: DateComponents(year: year, month: month, day: day))!
     }
 }
