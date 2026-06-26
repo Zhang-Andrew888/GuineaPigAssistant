@@ -1,6 +1,17 @@
 import Foundation
 import PDFKit
 
+// MARK: - Recurring schedule model (Issue 06)
+
+struct RecurringSchedule {
+    /// Calendar.Weekday raw values: 2=Mon, 3=Tue, 4=Wed, 5=Thu, 6=Fri
+    let weekdays: [Int]
+    let startTime: DateComponents
+    let endTime: DateComponents
+    let semesterEnd: Date
+    let courseName: String
+}
+
 enum SyllabusParser {
 
     enum ParserError: LocalizedError {
@@ -84,6 +95,164 @@ enum SyllabusParser {
 
         let raw = try await provider.complete(messages: [ChatMessage(role: .user, content: prompt)])
         return parseEventsJSON(raw)
+    }
+
+    // MARK: - Recurring schedule extraction (Issue 06)
+
+    static func extractRecurringSchedule(
+        from text: String,
+        using provider: any ModelProvider,
+        referenceDate: Date = Date()
+    ) async throws -> RecurringSchedule? {
+        let truncated = String(text.prefix(4000))
+        let prompt = """
+        Extract the recurring class meeting schedule from this syllabus.
+        Return ONLY a JSON object — no prose, no markdown fences. Keys:
+        - "weekdays": array of integers using Calendar.Weekday values (2=Mon, 3=Tue, 4=Wed, 5=Thu, 6=Fri)
+        - "start_time": {"hour": integer, "minute": integer} in 24-hour format
+        - "end_time": {"hour": integer, "minute": integer} in 24-hour format
+        - "semester_end": "YYYY-MM-DD" or null if not stated
+        - "course_name": string (e.g. "CS 1110") or "" if not found
+
+        Examples: "MWF 10:10-11:00am" -> weekdays [2,4,6], start {"hour":10,"minute":10}, end {"hour":11,"minute":0}
+                  "TR 2:30-3:45pm"    -> weekdays [3,5],   start {"hour":14,"minute":30}, end {"hour":15,"minute":45}
+
+        If you cannot find the meeting days and times, return: {"error": "not_found"}
+
+        Syllabus text:
+        \(truncated)
+
+        JSON:
+        """
+
+        let raw = try await provider.complete(messages: [ChatMessage(role: .user, content: prompt)])
+        return parseRecurringScheduleJSON(raw, referenceDate: referenceDate)
+    }
+
+    // MARK: - Event generation (Issue 06)
+
+    static func generateEvents(from schedule: RecurringSchedule, startingFrom date: Date = Date()) -> [CalendarEvent] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone.current
+
+        var events: [CalendarEvent] = []
+        let startOfDay = cal.startOfDay(for: date)
+        let endOfSemester = cal.startOfDay(for: schedule.semesterEnd)
+
+        guard startOfDay <= endOfSemester else { return [] }
+
+        var cursor = startOfDay
+        let title = schedule.courseName.isEmpty ? "Lecture" : "\(schedule.courseName) - Lecture"
+
+        while cursor <= endOfSemester {
+            let weekday = cal.component(.weekday, from: cursor)
+            if schedule.weekdays.contains(weekday) {
+                if let startDate = buildDate(from: cursor, time: schedule.startTime, calendar: cal),
+                   let endDate = buildDate(from: cursor, time: schedule.endTime, calendar: cal) {
+                    var event = CalendarEvent(
+                        id: UUID().uuidString,
+                        title: title,
+                        start: startDate,
+                        end: endDate,
+                        isAllDay: false,
+                        calendarId: "primary",
+                        calendarName: "My Calendar",
+                        location: nil,
+                        notes: nil
+                    )
+                    event.eventType = "class_session"
+                    events.append(event)
+                }
+            }
+            guard let next = cal.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+
+        return events
+    }
+
+    // MARK: - Semester end default (Issue 06)
+
+    static func defaultSemesterEnd(for date: Date = Date()) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone.current
+        let month = cal.component(.month, from: date)
+        let year = cal.component(.year, from: date)
+        let targetMonth = (8...12).contains(month) ? 12 : 4
+        return lastFriday(ofMonth: targetMonth, year: year, calendar: cal)
+    }
+
+    static func parseRecurringScheduleFromReply(_ raw: String, referenceDate: Date = Date()) -> RecurringSchedule? {
+        parseRecurringScheduleJSON(raw, referenceDate: referenceDate)
+    }
+
+    private static func parseRecurringScheduleJSON(_ raw: String, referenceDate: Date) -> RecurringSchedule? {
+        guard let start = raw.firstIndex(of: "{"),
+              let end   = raw.lastIndex(of: "}") else { return nil }
+
+        let jsonStr = String(raw[start...end])
+        guard let data = jsonStr.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+
+        if obj["error"] != nil { return nil }
+
+        guard let weekdaysArray = obj["weekdays"] as? [Int], !weekdaysArray.isEmpty else { return nil }
+
+        guard let startObj = obj["start_time"] as? [String: Int],
+              let startHour = startObj["hour"], let startMinute = startObj["minute"]
+        else { return nil }
+
+        guard let endObj = obj["end_time"] as? [String: Int],
+              let endHour = endObj["hour"], let endMinute = endObj["minute"]
+        else { return nil }
+
+        let semesterEnd: Date
+        if let endStr = obj["semester_end"] as? String, !endStr.isEmpty, endStr != "null" {
+            let fmt = DateFormatter()
+            fmt.dateFormat = "yyyy-MM-dd"
+            fmt.locale = Locale(identifier: "en_US_POSIX")
+            semesterEnd = fmt.date(from: endStr) ?? defaultSemesterEnd(for: referenceDate)
+        } else {
+            semesterEnd = defaultSemesterEnd(for: referenceDate)
+        }
+
+        return RecurringSchedule(
+            weekdays: weekdaysArray,
+            startTime: DateComponents(hour: startHour, minute: startMinute),
+            endTime: DateComponents(hour: endHour, minute: endMinute),
+            semesterEnd: semesterEnd,
+            courseName: (obj["course_name"] as? String) ?? ""
+        )
+    }
+
+    private static func buildDate(from day: Date, time: DateComponents, calendar: Calendar) -> Date? {
+        var components = calendar.dateComponents([.year, .month, .day], from: day)
+        components.hour = time.hour
+        components.minute = time.minute
+        components.second = 0
+        return calendar.date(from: components)
+    }
+
+    private static func lastFriday(ofMonth month: Int, year: Int, calendar: Calendar) -> Date {
+        var components = DateComponents()
+        components.year = year
+        components.month = month + 1
+        components.day = 1
+        guard let firstOfNext = calendar.date(from: components),
+              let lastDay = calendar.date(byAdding: .day, value: -1, to: firstOfNext)
+        else {
+            var fallback = DateComponents()
+            fallback.year = year; fallback.month = month; fallback.day = 1
+            return calendar.date(from: fallback) ?? Date()
+        }
+        var candidate = lastDay
+        for _ in 0..<7 {
+            if calendar.component(.weekday, from: candidate) == 6 { return candidate }
+            guard let prev = calendar.date(byAdding: .day, value: -1, to: candidate) else { break }
+            candidate = prev
+        }
+        return candidate
     }
 
     // MARK: - Private

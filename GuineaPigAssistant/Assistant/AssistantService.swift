@@ -70,7 +70,7 @@ final class AssistantService: ObservableObject {
         pendingEventList = nil
         messages.append(ChatMessage(role: .user, content: trimmed))
 
-        // If we're waiting for the user to name the course, use this reply as the prefix.
+        // If we're waiting for the user to name the course, that takes priority.
         if let pending = pendingCourseNameRequest {
             pendingCourseNameRequest = nil
             var prefixed = pending.events.map { event in
@@ -83,6 +83,12 @@ final class AssistantService: ObservableObject {
             }
             messages.append(ChatMessage(role: .assistant, content: "Found \(prefixed.count) event\(prefixed.count == 1 ? "" : "s") in \(pending.fileName). Review them below before adding to your calendar."))
             pendingConfirmation = .bulkCreate(prefixed)
+            return
+        }
+
+        // If we're waiting for the user to supply their class meeting schedule, use this reply.
+        if pendingRecurringScheduleText != nil {
+            await handleRecurringScheduleReply(trimmed)
             return
         }
 
@@ -317,13 +323,26 @@ final class AssistantService: ObservableObject {
         let readingMsg = "Reading \(fileName)..."
         let hadReadingMsg = messages.last?.content == readingMsg
 
-        let courseName = try await SyllabusParser.extractCourseName(from: text, using: provider)
+        async let courseNameTask = SyllabusParser.extractCourseName(from: text, using: provider)
+        async let extractedEventsTask = SyllabusParser.extractEvents(from: text, using: provider)
+        async let recurringScheduleTask = SyllabusParser.extractRecurringSchedule(from: text, using: provider)
 
-        var events = try await SyllabusParser.extractEvents(from: text, using: provider)
+        let courseName = try await courseNameTask
+        var events = try await extractedEventsTask
+        let schedule = try await recurringScheduleTask
 
         if hadReadingMsg { messages.removeLast() }
 
-        if events.isEmpty {
+        // Generate recurring class session events if a schedule was found.
+        var recurringEvents: [CalendarEvent] = []
+        if let schedule {
+            recurringEvents = SyllabusParser.generateEvents(from: schedule)
+        } else {
+            pendingRecurringScheduleText = text
+            messages.append(ChatMessage(role: .assistant, content: "I couldn't find your class meeting times in the syllabus. When does this class meet, and when does the semester end?"))
+        }
+
+        if events.isEmpty && recurringEvents.isEmpty {
             messages.append(ChatMessage(role: .assistant, content: "No dates or events found in that document."))
             return
         }
@@ -336,8 +355,14 @@ final class AssistantService: ObservableObject {
                 return e
             }
             events = await markDuplicateSuspects(in: events, using: provider)
-            messages.append(ChatMessage(role: .assistant, content: "Found \(events.count) event\(events.count == 1 ? "" : "s") in \(fileName). Review them below before adding to your calendar."))
-            pendingConfirmation = .bulkCreate(events)
+            let allEvents = events + recurringEvents
+            var summary = "Found \(allEvents.count) event\(allEvents.count == 1 ? "" : "s") in \(fileName)"
+            if !recurringEvents.isEmpty {
+                summary += " (including \(recurringEvents.count) recurring class session\(recurringEvents.count == 1 ? "" : "s"))"
+            }
+            summary += ". Review them below before adding to your calendar."
+            messages.append(ChatMessage(role: .assistant, content: summary))
+            pendingConfirmation = .bulkCreate(allEvents)
         } else {
             // Course name unknown — ask the user before proceeding.
             pendingCourseNameRequest = PendingCourseNameRequest(text: text, events: events, fileName: fileName)
@@ -417,6 +442,53 @@ final class AssistantService: ObservableObject {
     }
 
     private(set) var pendingCourseNameRequest: PendingCourseNameRequest?
+
+    // MARK: - Recurring schedule follow-up (Issue 06)
+
+    private var pendingRecurringScheduleText: String?
+
+    func handleRecurringScheduleReply(_ userText: String) async {
+        guard let syllabusText = pendingRecurringScheduleText, let provider else { return }
+        pendingRecurringScheduleText = nil
+
+        let prompt = """
+        The user was asked when their class meets. They replied: "\(userText)"
+
+        Also, the syllabus text (for context):
+        \(String(syllabusText.prefix(2000)))
+
+        Extract the meeting schedule and return JSON (same format as before):
+        {
+          "weekdays": [array of ints, 2=Mon 3=Tue 4=Wed 5=Thu 6=Fri],
+          "start_time": {"hour": int, "minute": int},
+          "end_time": {"hour": int, "minute": int},
+          "semester_end": "YYYY-MM-DD" or null,
+          "course_name": "string or empty"
+        }
+        If you cannot parse it, return: {"error": "not_found"}
+        """
+
+        do {
+            let raw = try await provider.complete(messages: [ChatMessage(role: .user, content: prompt)])
+            if let schedule = SyllabusParser.parseRecurringScheduleFromReply(raw) {
+                let events = SyllabusParser.generateEvents(from: schedule)
+                if events.isEmpty {
+                    messages.append(ChatMessage(role: .assistant, content: "I couldn't generate any upcoming class sessions from that schedule."))
+                } else {
+                    messages.append(ChatMessage(role: .assistant, content: "Got it - I found \(events.count) class session\(events.count == 1 ? "" : "s") to add. Review them below."))
+                    if case .bulkCreate(let existing) = pendingConfirmation {
+                        pendingConfirmation = .bulkCreate(existing + events)
+                    } else {
+                        pendingConfirmation = .bulkCreate(events)
+                    }
+                }
+            } else {
+                messages.append(ChatMessage(role: .assistant, content: "I still couldn't parse that schedule. Please use a format like \"MWF 10:10-11:00am, ends December 15\"."))
+            }
+        } catch {
+            messages.append(ChatMessage(role: .assistant, content: "Error: \(error.localizedDescription)"))
+        }
+    }
 
     func confirmBulkCreate(_ events: [CalendarEvent]) async {
         pendingConfirmation = nil
