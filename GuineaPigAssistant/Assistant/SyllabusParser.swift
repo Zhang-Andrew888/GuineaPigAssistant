@@ -37,6 +37,27 @@ enum SyllabusParser {
         return cleaned
     }
 
+    // MARK: - Course name extraction (Issue 05)
+
+    /// Asks the AI to extract the course code and name from the document header.
+    /// Returns a string like "CS 1110 - Introduction to Computing", or nil if not found.
+    static func extractCourseName(from text: String, using provider: any ModelProvider) async throws -> String? {
+        let truncated = String(text.prefix(2000))
+        let prompt = """
+        From the document below, extract the course code and name (e.g. "CS 1110 - Introduction to Computing").
+        Reply with ONLY the course code and name — nothing else.
+        If you cannot find a course code or name, reply with exactly: none
+
+        Document:
+        \(truncated)
+        """
+
+        let raw = try await provider.complete(messages: [ChatMessage(role: .user, content: prompt)])
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.lowercased() != "none" else { return nil }
+        return trimmed
+    }
+
     // MARK: - AI event extraction (Task 4.2)
 
     static func extractEvents(from text: String, using provider: any ModelProvider) async throws -> [CalendarEvent] {

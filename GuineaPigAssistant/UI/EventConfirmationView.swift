@@ -20,7 +20,8 @@ struct EventConfirmationView: View {
         .background(.regularMaterial)
         .task {
             if case .bulkCreate(let events) = payload {
-                selectedIDs = Set(events.map { $0.id })
+                // Duplicate suspects default to unchecked; all others default to checked.
+                selectedIDs = Set(events.filter { !$0.isDuplicateSuspect }.map { $0.id })
             }
         }
     }
@@ -181,10 +182,22 @@ struct EventConfirmationView: View {
                                 .toggleStyle(.checkbox)
 
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(event.title)
-                                        .font(.callout)
-                                        .fontWeight(.medium)
-                                        .lineLimit(1)
+                                    HStack(spacing: 6) {
+                                        Text(event.title)
+                                            .font(.callout)
+                                            .fontWeight(.medium)
+                                            .lineLimit(1)
+                                        if event.isDuplicateSuspect {
+                                            Text("Possible duplicate")
+                                                .font(.caption2)
+                                                .fontWeight(.medium)
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 5)
+                                                .padding(.vertical, 2)
+                                                .background(Color.orange)
+                                                .clipShape(Capsule())
+                                        }
+                                    }
                                     Text(formatDate(event.start, isAllDay: event.isAllDay))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)

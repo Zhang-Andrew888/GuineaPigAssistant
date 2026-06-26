@@ -47,6 +47,38 @@ final class SyllabusParserTests: XCTestCase {
         XCTAssertEqual(cal.component(.minute, from: event.start), 0)
     }
 
+    // MARK: - extractCourseName (Issue 05)
+
+    // Cycle 2 (tracer): returns course name when AI provides one
+    func testExtractsCourseNameWhenPresent() async throws {
+        let provider = MockSyllabusProvider(response: "CS 1110 - Introduction to Computing")
+        let result = try await SyllabusParser.extractCourseName(
+            from: "CS 1110 Introduction to Computing\nFall 2026 Syllabus",
+            using: provider
+        )
+        XCTAssertEqual(result, "CS 1110 - Introduction to Computing")
+    }
+
+    // Cycle 3: returns nil when AI says "none"
+    func testExtractsCourseNameReturnsNilWhenNotFound() async throws {
+        let provider = MockSyllabusProvider(response: "none")
+        let result = try await SyllabusParser.extractCourseName(
+            from: "Some random document with no course info",
+            using: provider
+        )
+        XCTAssertNil(result)
+    }
+
+    // Cycle 3b: returns nil for empty response
+    func testExtractsCourseNameReturnsNilForEmptyResponse() async throws {
+        let provider = MockSyllabusProvider(response: "")
+        let result = try await SyllabusParser.extractCourseName(
+            from: "Some document",
+            using: provider
+        )
+        XCTAssertNil(result)
+    }
+
     // Tracer: assignment with no time -> timed event at 23:59
     func testAssignmentNoTimeGetsMidnightDefault() async throws {
         let json = """

@@ -172,6 +172,33 @@ final class CalendarModelsTests: XCTestCase {
         XCTAssertTrue(info.isSelected)
     }
 
+    // MARK: - isDuplicateSuspect (Issue 05)
+
+    func testIsDuplicateSuspectDefaultsFalse() {
+        let event = CalendarEvent(
+            id: "x", title: "Test",
+            start: makeDate(year: 2026, month: 9, day: 1),
+            end: makeDate(year: 2026, month: 9, day: 2),
+            isAllDay: true,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil
+        )
+        XCTAssertFalse(event.isDuplicateSuspect)
+    }
+
+    func testIsDuplicateSuspectCanBeSetTrue() {
+        var event = CalendarEvent(
+            id: "y", title: "Duplicate",
+            start: makeDate(year: 2026, month: 9, day: 5),
+            end: makeDate(year: 2026, month: 9, day: 6),
+            isAllDay: true,
+            calendarId: "primary", calendarName: "My Calendar",
+            location: nil, notes: nil
+        )
+        event.isDuplicateSuspect = true
+        XCTAssertTrue(event.isDuplicateSuspect)
+    }
+
     // MARK: - Helpers
 
     private func makeDate(year: Int, month: Int, day: Int) -> Date {

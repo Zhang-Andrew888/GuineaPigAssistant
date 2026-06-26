@@ -61,6 +61,22 @@ final class AssistantService: ObservableObject {
         pendingEventList = nil
         messages.append(ChatMessage(role: .user, content: trimmed))
 
+        // If we're waiting for the user to name the course, use this reply as the prefix.
+        if let pending = pendingCourseNameRequest {
+            pendingCourseNameRequest = nil
+            var prefixed = pending.events.map { event in
+                var e = event
+                e.title = "\(trimmed) - \(event.title)"
+                return e
+            }
+            if let provider {
+                prefixed = await markDuplicateSuspects(in: prefixed, using: provider)
+            }
+            messages.append(ChatMessage(role: .assistant, content: "Found \(prefixed.count) event\(prefixed.count == 1 ? "" : "s") in \(pending.fileName). Review them below before adding to your calendar."))
+            pendingConfirmation = .bulkCreate(prefixed)
+            return
+        }
+
         guard let provider else {
             let hint: String
             switch ModelConfiguration.shared.activeProvider {
@@ -281,17 +297,117 @@ final class AssistantService: ObservableObject {
         }
 
         messages.append(ChatMessage(role: .assistant, content: "Reading \(url.lastPathComponent)..."))
-        let events = try await SyllabusParser.extractEvents(from: text, using: provider)
+        try await processSyllabusText(text, fileName: url.lastPathComponent)
+    }
 
-        messages.removeLast()
+    /// Internal entry point for syllabus text processing (also used in tests).
+    func processSyllabusText(_ text: String, fileName: String) async throws {
+        guard let provider else { return }
+
+        // Strip the "Reading..." message if it was added before this call.
+        let readingMsg = "Reading \(fileName)..."
+        let hadReadingMsg = messages.last?.content == readingMsg
+
+        let courseName = try await SyllabusParser.extractCourseName(from: text, using: provider)
+
+        var events = try await SyllabusParser.extractEvents(from: text, using: provider)
+
+        if hadReadingMsg { messages.removeLast() }
 
         if events.isEmpty {
             messages.append(ChatMessage(role: .assistant, content: "No dates or events found in that document."))
-        } else {
-            messages.append(ChatMessage(role: .assistant, content: "Found \(events.count) event\(events.count == 1 ? "" : "s") in \(url.lastPathComponent). Review them below before adding to your calendar."))
+            return
+        }
+
+        if let name = courseName {
+            // Prefix all event titles with the course name.
+            events = events.map { event in
+                var e = event
+                e.title = "\(name) - \(event.title)"
+                return e
+            }
+            events = await markDuplicateSuspects(in: events, using: provider)
+            messages.append(ChatMessage(role: .assistant, content: "Found \(events.count) event\(events.count == 1 ? "" : "s") in \(fileName). Review them below before adding to your calendar."))
             pendingConfirmation = .bulkCreate(events)
+        } else {
+            // Course name unknown — ask the user before proceeding.
+            pendingCourseNameRequest = PendingCourseNameRequest(text: text, events: events, fileName: fileName)
+            messages.append(ChatMessage(role: .assistant, content: "What course is this syllabus for?"))
         }
     }
+
+    // MARK: - Semantic duplicate detection (Issue 05)
+
+    /// Groups proposed events by calendar date, fetches existing events per date,
+    /// and makes ONE AI call per date to detect semantic duplicates.
+    /// Returns events with `isDuplicateSuspect` set appropriately.
+    private func markDuplicateSuspects(in events: [CalendarEvent], using provider: any ModelProvider) async -> [CalendarEvent] {
+        let dateFmt = DateFormatter()
+        dateFmt.dateFormat = "yyyy-MM-dd"
+        dateFmt.locale = Locale(identifier: "en_US_POSIX")
+
+        // Group proposed events by calendar day.
+        var byDay: [String: [Int]] = [:]  // dateKey -> indices into events
+        for (index, event) in events.enumerated() {
+            let key = dateFmt.string(from: event.start)
+            byDay[key, default: []].append(index)
+        }
+
+        var result = events
+
+        for (dateKey, indices) in byDay {
+            guard let date = dateFmt.date(from: dateKey) else { continue }
+
+            let existing = (try? await calendarService.fetchEvents(on: date)) ?? []
+            guard !existing.isEmpty else { continue }
+
+            let proposed = indices.map { events[$0] }
+            let existingList = existing.map { "- \($0.title)" }.joined(separator: "\n")
+            let proposedList = proposed.map { "- \($0.title)" }.joined(separator: "\n")
+
+            let prompt = """
+            Existing events on \(dateKey):
+            \(existingList)
+
+            Proposed events:
+            \(proposedList)
+
+            For each proposed event, reply YES if a semantically similar event already exists, NO if not.
+            Reply as a JSON array in the same order as proposed events: [true, false, ...]
+            """
+
+            let raw = (try? await provider.complete(messages: [ChatMessage(role: .user, content: prompt)])) ?? "[]"
+            let flags = parseBoolArray(raw)
+
+            for (i, idx) in indices.enumerated() {
+                if i < flags.count && flags[i] {
+                    result[idx].isDuplicateSuspect = true
+                }
+            }
+        }
+
+        return result
+    }
+
+    private func parseBoolArray(_ raw: String) -> [Bool] {
+        guard let start = raw.firstIndex(of: "["),
+              let end = raw.lastIndex(of: "]") else { return [] }
+        let jsonStr = String(raw[start...end])
+        guard let data = jsonStr.data(using: .utf8),
+              let arr = try? JSONDecoder().decode([Bool].self, from: data)
+        else { return [] }
+        return arr
+    }
+
+    // MARK: - Pending course name state (Issue 05)
+
+    struct PendingCourseNameRequest {
+        let text: String
+        let events: [CalendarEvent]
+        let fileName: String
+    }
+
+    private(set) var pendingCourseNameRequest: PendingCourseNameRequest?
 
     func confirmBulkCreate(_ events: [CalendarEvent]) async {
         pendingConfirmation = nil
