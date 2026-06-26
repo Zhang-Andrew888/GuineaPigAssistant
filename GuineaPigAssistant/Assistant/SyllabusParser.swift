@@ -46,9 +46,14 @@ enum SyllabusParser {
         Return ONLY a JSON array — no prose, no markdown fences. Each element must have these exact keys:
         - "title": string (short, specific event name)
         - "date": "YYYY-MM-DD" (required; infer the year from context or use \(currentYear()))
-        - "time": "HH:MM" or null (24-hour clock; null for all-day events)
+        - "time": "HH:MM" or null (24-hour clock; null if no specific time is listed)
         - "duration_minutes": integer or null (estimate 60 if unknown and time is set)
         - "notes": string or null (brief context, e.g. "Chapter 5-7", "15% of grade")
+        - "event_type": one of "assignment", "exam", "class_session", or "other"
+          - "assignment": homework, projects, papers, quizzes, anything due (e.g. "HW 1 due", "Project submission")
+          - "exam": midterms, finals, tests, any graded in-class assessment (e.g. "Midterm Exam", "Final")
+          - "class_session": regular lectures, labs, recitations, office hours (e.g. "Class meets MWF", "Lab section")
+          - "other": anything that doesn't fit the above
 
         Document text:
         \(truncated)
@@ -77,17 +82,24 @@ enum SyllabusParser {
     private static func toCalendarEvent(_ raw: RawExtractedEvent) -> CalendarEvent? {
         guard let date = parseDate(raw.date) else { return nil }
 
-        let isAllDay = raw.time == nil
         let start: Date
         let end: Date
+        let isAllDay: Bool
 
         if let timeStr = raw.time, let full = parseDateTime(date: raw.date, time: timeStr) {
             start = full
             let mins = raw.durationMinutes ?? 60
             end = full.addingTimeInterval(TimeInterval(mins * 60))
+            isAllDay = false
+        } else if raw.eventType == "assignment" {
+            guard let assignmentStart = parseDateTime(date: raw.date, time: "23:59") else { return nil }
+            start = assignmentStart
+            end = Calendar.current.date(byAdding: .minute, value: 1, to: assignmentStart) ?? assignmentStart
+            isAllDay = false
         } else {
             start = date
             end = Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date
+            isAllDay = true
         }
 
         return CalendarEvent(
@@ -99,7 +111,8 @@ enum SyllabusParser {
             calendarId: "primary",
             calendarName: "My Calendar",
             location: nil,
-            notes: raw.notes
+            notes: raw.notes,
+            eventType: raw.eventType
         )
     }
 
@@ -139,9 +152,11 @@ private struct RawExtractedEvent: Decodable {
     let time: String?
     let durationMinutes: Int?
     let notes: String?
+    let eventType: String?
 
     enum CodingKeys: String, CodingKey {
         case title, date, time, notes
         case durationMinutes = "duration_minutes"
+        case eventType = "event_type"
     }
 }

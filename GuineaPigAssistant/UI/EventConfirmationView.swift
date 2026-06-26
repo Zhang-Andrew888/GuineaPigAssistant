@@ -192,7 +192,7 @@ struct EventConfirmationView: View {
 
                                 Spacer()
 
-                                Text("Event")
+                                Text(eventTypeBadge(event.eventType))
                                     .font(.caption2)
                                     .fontWeight(.medium)
                                     .foregroundStyle(.secondary)
@@ -338,6 +338,15 @@ struct EventConfirmationView: View {
         let h = mins / 60
         let m = mins % 60
         return m == 0 ? "\(h) hr" : "\(h) hr \(m) min"
+    }
+
+    private func eventTypeBadge(_ eventType: String?) -> String {
+        switch eventType {
+        case "assignment":    return "Assignment"
+        case "exam":          return "Exam"
+        case "class_session": return "Class"
+        default:              return "Event"
+        }
     }
 
     // MARK: - Header metadata

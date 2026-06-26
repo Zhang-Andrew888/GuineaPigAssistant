@@ -12,6 +12,7 @@ struct CalendarEvent: Identifiable, Codable, Sendable {
     var calendarName: String
     var location: String?
     var notes: String?
+    var eventType: String? = nil
 }
 
 struct CalendarInfo: Identifiable, Codable, Sendable {
